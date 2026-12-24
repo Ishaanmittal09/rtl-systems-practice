@@ -17,6 +17,7 @@ Daily hands-on fundamentals practice across **Verilog**, **SystemVerilog**, **Em
 | Day | Date | Track | Exercise |
 | :--- | :--- | :--- | :--- |
 | — | 2026-12-24 | Setup | Repository initialized with 5 practice tracks |
+| — | 2026-12-24 | Verilog | Imported baseline combinational & sequential modules from `Verilog_Basic` for iterative bug fixes and testbenches |
 
 ## License
 

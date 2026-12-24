@@ -1,0 +1,19 @@
+# Build & simulation artifacts
+*.out
+*.vvp
+*.vcd
+*.o
+a.out
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Rust
+target/
+
+# OS / editors
+.DS_Store
+*.swp

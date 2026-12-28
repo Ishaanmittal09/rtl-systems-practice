@@ -19,11 +19,11 @@ module alu_8bit (
 // 0111 - A >> 1
 
 always @(*) begin
-    carry_out = 0;
-    overflow  = 0;
+    carry_out = 1'b0;
+    overflow  = 1'b0;
     case (sel)
-        4'b0000: {carry_out, Y} = A + B;                      // Addition
-        4'b0001: {carry_out, Y} = A - B;                      // Subtraction
+        4'b0000: {carry_out, Y} = {1'b0, A} + {1'b0, B};      // Addition
+        4'b0001: {carry_out, Y} = {1'b0, A} - {1'b0, B};      // Subtraction (carry_out = borrow)
         4'b0010: Y = A & B;                                   // AND
         4'b0011: Y = A | B;                                   // OR
         4'b0100: Y = A ^ B;                                   // XOR
@@ -33,7 +33,7 @@ always @(*) begin
         default: Y = 8'h00;
     endcase
 
-    zero = (Y == 8'h00) ? 1 : 0;
+    zero = (Y == 8'h00);
 
     // Overflow for addition/subtraction (2's complement logic)
     if (sel == 4'b0000)

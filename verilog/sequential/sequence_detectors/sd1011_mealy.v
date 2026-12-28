@@ -5,24 +5,19 @@ module sd1011_mealy (
     output reg dout
 );
 
-    // Define states
-    typedef enum reg [1:0] {
-        S0 = 2'b00,
-        S1 = 2'b01,
-        S2 = 2'b10,
-        S3 = 2'b11
-    } state_t;
+    localparam [1:0] S0 = 2'b00;
+    localparam [1:0] S1 = 2'b01;
+    localparam [1:0] S2 = 2'b10;
+    localparam [1:0] S3 = 2'b11;
 
-    state_t state, next_state;
+    reg [1:0] state, next_state;
 
-    // Sequential logic
+    // Sequential state update
     always @(posedge clk or posedge reset) begin
-        if (reset) begin
+        if (reset)
             state <= S0;
-            dout <= 1'b0;
-        end else begin
+        else
             state <= next_state;
-        end
     end
 
     // Next state logic

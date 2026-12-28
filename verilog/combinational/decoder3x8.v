@@ -1,4 +1,4 @@
-module decoder3x8_beh (
+module decoder3x8 (
     input  [2:0] in,     // 3-bit input
     output reg [7:0] out // One-hot 8-bit output
 );

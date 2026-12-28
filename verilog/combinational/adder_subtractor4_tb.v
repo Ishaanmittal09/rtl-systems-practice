@@ -1,3 +1,5 @@
+`timescale 1ns / 1ps
+
 module adder_subtractor4_tb;
 
     reg  [3:0] t_a, t_b;

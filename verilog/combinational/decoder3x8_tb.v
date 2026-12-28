@@ -4,7 +4,7 @@ module decoder3x8_tb;
     wire [7:0] t_out;     // Decoder output
 
     // Instantiate decoder
-    decoder3x8_beh uut (
+    decoder3x8 uut (
         .in(t_in),
         .out(t_out)
     );

@@ -8,10 +8,9 @@ module adder_subtractor4 (
     output       cout    // Final carry-out
 );
 
-    // {cout, result} creates a 5-bit wire to catch the overflow.
-    // If mode is 0: Add (a + b)
-    // If mode is 1: Subtract using 2's complement (a + ~b + 1)
-    
-    assign {cout, result} = (mode == 1'b0) ? (a + b) : (a + ~b + 1'b1);
+    wire [3:0] b_eff = mode ? ~b : b;
+
+    // 5-bit addition so ~b stays 4-bit before zero-extension
+    assign {cout, result} = {1'b0, a} + {1'b0, b_eff} + mode;
 
 endmodule

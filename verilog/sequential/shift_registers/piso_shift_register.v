@@ -17,8 +17,8 @@ module piso_shift_register (
             temp <= parallel_in;
         end
         else begin
-            serial_out <= temp[3];       // MSB goes out first
-            temp <= temp << 1;          // Left shift
+            serial_out <= temp[3];          // MSB goes out first
+            temp <= {temp[2:0], 1'b0};      // Left shift
         end
     end
 

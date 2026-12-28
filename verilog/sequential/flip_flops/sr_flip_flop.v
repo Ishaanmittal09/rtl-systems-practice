@@ -6,20 +6,15 @@ module sr_flip_flop (
     output reg q     // Output
 );
 
-// Initialise output
-initial q = 0;
-
 always @(posedge clk) begin
     if (reset)
-        q <= 0;           // Clear on reset
+        q <= 1'b0;
     else if (s && !r)
-        q <= 1;           // Set
+        q <= 1'b1;        // Set
     else if (!s && r)
-        q <= 0;           // Reset
-    else if (!s && !r)
-        q <= q;           // Hold state
+        q <= 1'b0;        // Reset
     else
-        q <= 1'bx;        // Invalid: s=1, r=1
+        q <= q;           // Hold (also keeps output defined for invalid s=r=1)
 end
 
 endmodule

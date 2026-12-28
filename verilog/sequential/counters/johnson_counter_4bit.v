@@ -6,9 +6,9 @@ module johnson_counter_4bit (
 
     always @(posedge clk or posedge reset) begin
         if (reset)
-            dout <= 4'b0000;  // Start with all 0s
+            dout <= 4'b0000;
         else
-            dout <= {~dout[0], dout[3:1]};  // Feedback inverted MSB into LSB
+            dout <= {dout[2:0], ~dout[3]};  // Feedback inverted MSB into LSB
     end
 
 endmodule

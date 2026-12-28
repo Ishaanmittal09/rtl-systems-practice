@@ -5,11 +5,9 @@ module t_flip_flop (
     output reg q
 );
 
-    initial q = 0;
-
     always @(posedge clk) begin
         if (reset)
-            q <= 0;
+            q <= 1'b0;
         else if (t)
             q <= ~q;
         else

@@ -18,6 +18,7 @@ Daily hands-on fundamentals practice across **Verilog**, **SystemVerilog**, **Em
 | :--- | :--- | :--- | :--- |
 | — | 2026-12-24 | Setup | Repository initialized with 5 practice tracks |
 | — | 2026-12-24 | Verilog | Imported baseline combinational & sequential modules from `Verilog_Basic` for iterative bug fixes and testbenches |
+| 1 | 2026-12-30 | C | Fixed-width types, qualifiers & MMIO, fixed-point & LUTs, low-power event loop, memory layout & static pool |
 
 ## License
 

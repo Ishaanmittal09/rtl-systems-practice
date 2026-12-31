@@ -127,6 +127,56 @@ static void apply_scale_offset(uint16_t *buf, size_t len, uint16_t gain, uint16_
     }
 }
 
+/*
+ * 5. L6 Lecture Ch. 4: Packing Non-Standard 10-bit ADC Samples into 5 Bytes.
+ *
+ * In L6, Prof. Chandrachoodan asks what to do with a 10-bit ADC when C has no
+ * uint10_t type:
+ *   - Store in uint16_t: simple, but wastes 6 bits per sample (4 samples = 8 bytes).
+ *   - Drop 2 LSBs into uint8_t: saves RAM, but loses precision.
+ *   - Bit-pack 4 x 10-bit = 40 bits into 5 bytes: zero precision loss, 37.5% less RAM!
+ *
+ * Bit layout across 5 bytes (LSB-first packing):
+ *   byte[0] = s0[7:0]
+ *   byte[1] = s1[5:0] << 2 | s0[9:8]
+ *   byte[2] = s2[3:0] << 4 | s1[9:6]
+ *   byte[3] = s3[1:0] << 6 | s2[9:4]
+ *   byte[4] = s3[9:2]
+ */
+static void pack_4x10bit(const uint16_t in[4], uint8_t out[5]) {
+    uint16_t s0 = in[0] & 0x03FFU;
+    uint16_t s1 = in[1] & 0x03FFU;
+    uint16_t s2 = in[2] & 0x03FFU;
+    uint16_t s3 = in[3] & 0x03FFU;
+
+    out[0] = (uint8_t)(s0 & 0xFFU);
+    out[1] = (uint8_t)(((s0 >> 8) & 0x03U) | ((s1 & 0x3FU) << 2));
+    out[2] = (uint8_t)(((s1 >> 6) & 0x0FU) | ((s2 & 0x0FU) << 4));
+    out[3] = (uint8_t)(((s2 >> 4) & 0x3FU) | ((s3 & 0x03U) << 6));
+    out[4] = (uint8_t)((s3 >> 2) & 0xFFU);
+}
+
+static void unpack_4x10bit(const uint8_t in[5], uint16_t out[4]) {
+    out[0] = (uint16_t)((uint16_t)in[0]        | (((uint16_t)(in[1] & 0x03U)) << 8));
+    out[1] = (uint16_t)(((uint16_t)in[1] >> 2) | (((uint16_t)(in[2] & 0x0FU)) << 6));
+    out[2] = (uint16_t)(((uint16_t)in[2] >> 4) | (((uint16_t)(in[3] & 0x3FU)) << 4));
+    out[3] = (uint16_t)(((uint16_t)in[3] >> 6) | (((uint16_t)in[4])           << 2));
+}
+
+/*
+ * 6. L6 Lecture Ch. 12: Macro vs `static inline` (ABS example).
+ *
+ * A #define macro expands at compile time (zero call overhead), BUT evaluates
+ * its argument twice — passing `x++` increments `x` TWICE!
+ * A `static inline` function gives the same zero call overhead with type safety
+ * and single argument evaluation.
+ */
+#define ABS_MACRO(x) (((x) < 0) ? -(x) : (x))
+
+static inline int32_t abs_inline(int32_t x) {
+    return (x < 0) ? -x : x;
+}
+
 int main(void) {
     printf("=== 1. Fixed-Point 12-bit ADC to Millivolts (No float) ===\n");
     const uint16_t adc_tests[] = {0U, 1024U, 2048U, 3072U, 4095U};
@@ -170,6 +220,28 @@ int main(void) {
     apply_scale_offset(data, 4U, 3U, 10U); /* out = x*3 + 3*10 */
     printf("  transformed: %" PRIu16 ", %" PRIu16 ", %" PRIu16 ", %" PRIu16 "\n",
            data[0], data[1], data[2], data[3]);
+
+    printf("\n=== 6. L6 Strategy: Packing 4 x 10-bit ADC Samples into 5 Bytes ===\n");
+    const uint16_t adc10_in[4] = {0U, 511U, 777U, 1023U};
+    uint8_t        packed5[5];
+    uint16_t       adc10_out[4];
+    pack_4x10bit(adc10_in, packed5);
+    unpack_4x10bit(packed5, adc10_out);
+    printf("  packed 4x10-bit (5 bytes instead of 8): %02" PRIX8 " %02" PRIX8
+           " %02" PRIX8 " %02" PRIX8 " %02" PRIX8 "\n",
+           packed5[0], packed5[1], packed5[2], packed5[3], packed5[4]);
+    printf("  unpacked back: %" PRIu16 ", %" PRIu16 ", %" PRIu16 ", %" PRIu16 "\n",
+           adc10_out[0], adc10_out[1], adc10_out[2], adc10_out[3]);
+
+    printf("\n=== 7. L6 Strategy: Macro vs static inline (ABS side-effect trap) ===\n");
+    int32_t m_val = -5;
+    int32_t i_val = -5;
+    int32_t m_res = ABS_MACRO(m_val++); /* BUG: evaluates m_val++ twice -> m_val ends at -3! */
+    int32_t i_res = abs_inline(i_val++); /* SAFE: evaluates i_val++ once -> i_val ends at -4 */
+    printf("  ABS_MACRO(m_val++)  -> result=%" PRId32 ", m_val after=%" PRId32 " (incremented twice!)\n",
+           m_res, m_val);
+    printf("  abs_inline(i_val++) -> result=%" PRId32 ", i_val after=%" PRId32 " (safe)\n",
+           i_res, i_val);
 
     return 0;
 }

@@ -12,6 +12,21 @@
 #include <stdio.h>
 
 /*
+ * L5 Lecture Slide ("Similarities and Differences"):
+ *
+ * On a real MCU, Prof. Chandrachoodan contrasts desktop C (`fgets(..., stdin)`)
+ * with reading a memory-mapped hardware sensor register directly via a pointer:
+ *
+ *   #define SENSOR_DATA_REGISTER (*(volatile uint8_t *)0x40001000)
+ *   uint8_t sensorData = SENSOR_DATA_REGISTER;
+ *
+ * Here we back SENSOR_DATA_REGISTER with static volatile storage so the exact
+ * macro idiom compiles and runs safely on Linux.
+ */
+static volatile uint8_t s_sensor_hw_reg = 0x3AU; /* simulated sensor byte = 58 */
+#define SENSOR_DATA_REGISTER (*(volatile uint8_t *)&s_sensor_hw_reg)
+
+/*
  * `static const` at file scope:
  *   - `const` tells the compiler/linker this table is read-only, so on an MCU
  *     it gets placed in Flash (.rodata) instead of consuming precious SRAM.
@@ -107,6 +122,11 @@ static void uart_send_byte(UartRegs * const uart, uint8_t byte) {
 }
 
 int main(void) {
+    printf("=== 0. L5 Lecture Slide: Reading SENSOR_DATA_REGISTER ===\n");
+    uint8_t sensorData = SENSOR_DATA_REGISTER; /* direct MMIO byte read (no OS/stdin) */
+    printf("  SENSOR_DATA_REGISTER = 0x%02" PRIX8 " (%" PRIu8 ")\n\n",
+           sensorData, sensorData);
+
     printf("=== 1. const Table (Flash / .rodata Candidate) ===\n");
     size_t count = sizeof(BAUD_TABLE_BPS) / sizeof(BAUD_TABLE_BPS[0]);
     for (size_t i = 0U; i < count; i++) {

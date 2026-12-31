@@ -113,8 +113,55 @@ int main(void) {
            saturating_add_i16(30000, 10000));
     printf("saturating_add_i16(-30000, -10000) = %" PRId16 " (clamped at INT16_MIN)\n",
            saturating_add_i16(-30000, -10000));
-    printf("saturating_add_i16(1200, -450)     = %" PRId16 "\n",
+    printf("saturating_add_i16(1200, -450)     = %" PRId16 "\n\n",
            saturating_add_i16(1200, -450));
+
+    /*
+     * 6. L5 Lecture Recap: enum (State Machine) + if/else Water-Level Controller.
+     *
+     * L5 highlights enums for constructing readable embedded state machines and
+     * uses a water-level sensor controlling a pump motor as a classic control-flow
+     * example (turn motor ON when level is low, OFF when tank reaches high limit).
+     */
+    printf("=== 6. L5 Recap: enum State Machine & Water-Level Control ===\n");
+    typedef enum {
+        PUMP_OFF = 0,
+        PUMP_ON  = 1
+    } PumpState;
+
+    PumpState pump = PUMP_OFF;
+    const uint8_t levels_pct[] = {15U, 55U, 92U, 40U, 18U};
+    for (size_t i = 0U; i < sizeof(levels_pct) / sizeof(levels_pct[0]); i++) {
+        uint8_t level = levels_pct[i];
+        if (level <= 20U) {
+            pump = PUMP_ON;  /* low water -> start filling */
+        } else if (level >= 90U) {
+            pump = PUMP_OFF; /* tank full -> stop motor */
+        }
+        printf("  water=%2" PRIu8 "%% -> pump=%s\n",
+               level, (pump == PUMP_ON) ? "ON" : "OFF");
+    }
+
+    /*
+     * 7. L5 Lecture Recap: union (Two Views of the Same Bits in Memory).
+     *
+     * L5 notes that a `union` lets you inspect the exact same memory location
+     * through two different types — here a 32-bit register word vs its 4 raw
+     * bytes (also reveals host CPU endianness: byte[0] == 0x78 -> little-endian).
+     */
+    printf("\n=== 7. L5 Recap: union Dual View of 32-bit Word vs Bytes ===\n");
+    typedef union {
+        uint32_t word;
+        uint8_t  bytes[4];
+    } WordBytes;
+
+    WordBytes reg_view;
+    reg_view.word = 0x12345678U;
+    printf("  word = 0x%08" PRIX32 " -> bytes = [%02" PRIX8 ", %02" PRIX8
+           ", %02" PRIX8 ", %02" PRIX8 "] (%s-endian)\n",
+           reg_view.word,
+           reg_view.bytes[0], reg_view.bytes[1], reg_view.bytes[2], reg_view.bytes[3],
+           (reg_view.bytes[0] == 0x78U) ? "little" : "big");
 
     return 0;
 }
